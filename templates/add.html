@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Add Application | Internship Tracker</title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='style.css') }}"
+    >
+
+</head>
+
+
+<body>
+
+<div class="container">
+
+    <header>
+
+        <h1>Internship Tracker</h1>
+
+        <p>Add a new internship application.</p>
+
+
+        <nav class="navigation">
+
+            <a href="/">
+                Dashboard
+            </a>
+
+            <a href="/applications">
+                Applications
+            </a>
+
+            <a href="/add" class="active">
+                Add Application
+            </a>
+
+        </nav>
+
+    </header>
+
+
+    <section class="applications">
+
+        <div class="section-header">
+
+            <h2>Add Internship</h2>
+
+        </div>
+
+
+        <form
+            action="/add"
+            method="POST"
+            class="internship-form"
+        >
+
+            <input
+                type="text"
+                name="company"
+                placeholder="Company name"
+                required
+            >
+
+
+            <input
+                type="text"
+                name="role"
+                placeholder="Job role"
+                required
+            >
+
+
+            <select
+                name="status"
+                required
+            >
+
+                <option value="">
+                    Select status
+                </option>
+
+                <option value="Applied">
+                    Applied
+                </option>
+
+                <option value="Interview">
+                    Interview
+                </option>
+
+                <option value="Selected">
+                    Selected
+                </option>
+
+                <option value="Rejected">
+                    Rejected
+                </option>
+
+            </select>
+
+
+            <label for="application_date">
+                Application Date
+            </label>
+
+
+            <input
+                type="date"
+                id="application_date"
+                name="application_date"
+            >
+
+
+            <input
+                type="url"
+                name="job_link"
+                placeholder="Job link (optional)"
+            >
+
+
+            <button type="submit">
+                Add Internship
+            </button>
+
+        </form>
+
+    </section>
+
+</div>
+
+</body>
+
+</html>

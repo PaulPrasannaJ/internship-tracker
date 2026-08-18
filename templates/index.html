@@ -1,253 +1,248 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Internship Tracker</title>
 
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <title>Dashboard | Internship Tracker</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
 </head>
 
 <body>
 
 <div class="container">
 
+    <!-- HEADER -->
+
     <header>
+
         <h1>Internship Tracker</h1>
-        <p>Track and manage your internship applications.</p>
+
+        <p>Your personal internship application dashboard.</p>
+
+        <nav class="navigation">
+
+            <a href="/" class="active">
+                Dashboard
+            </a>
+
+            <a href="/applications">
+                Applications
+            </a>
+
+            <a href="/add">
+                Add Application
+            </a>
+
+        </nav>
+
     </header>
 
-   <section class="stats">
 
-    <div class="card">
-        <h2>{{ total }}</h2>
-        <p>Total Applications</p>
-    </div>
+    <!-- STATISTICS -->
 
-    <div class="card">
-        <h2>{{ applied }}</h2>
-        <p>Applied</p>
-    </div>
+    <section class="stats">
 
-    <div class="card">
-        <h2>{{ interviews }}</h2>
-        <p>Interviews</p>
-    </div>
-
-    <div class="card">
-        <h2>{{ selected }}</h2>
-        <p>Selected</p>
-    </div>
-
-    <div class="card">
-        <h2>{{ rejected }}</h2>
-        <p>Rejected</p>
-    </div>
-
-</section>
-
-
-<section class="analytics">
-
-    <div class="analytics-header">
-        <h2>Application Analytics</h2>
-        <p>Track your internship pipeline.</p>
-    </div>
-
-    <div class="analytics-grid">
-
-        <div class="analytics-card">
-            <span>Interview Rate</span>
-            <strong>{{ interview_rate }}%</strong>
+        <div class="card">
+            <h2>{{ total }}</h2>
+            <p>Total Applications</p>
         </div>
 
-        <div class="analytics-card">
-            <span>Selection Rate</span>
-            <strong>{{ selection_rate }}%</strong>
+        <div class="card">
+            <h2>{{ applied }}</h2>
+            <p>Applied</p>
         </div>
 
-    </div>
+        <div class="card">
+            <h2>{{ interviews }}</h2>
+            <p>Interviews</p>
+        </div>
 
-</section>
+        <div class="card">
+            <h2>{{ selected }}</h2>
+            <p>Selected</p>
+        </div>
 
+        <div class="card">
+            <h2>{{ rejected }}</h2>
+            <p>Rejected</p>
+        </div>
+
+    </section>
+
+
+    <!-- ANALYTICS -->
+
+    <section class="analytics">
+
+        <div class="analytics-header">
+
+            <h2>Application Analytics</h2>
+
+            <p>
+                Track the performance of your internship applications.
+            </p>
+
+        </div>
+
+        <div class="analytics-grid">
+
+            <div class="analytics-card">
+
+                <span>Interview Rate</span>
+
+                <strong>
+                    {{ interview_rate }}%
+                </strong>
+
+            </div>
+
+
+            <div class="analytics-card">
+
+                <span>Selection Rate</span>
+
+                <strong>
+                    {{ selection_rate }}%
+                </strong>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- RECENT APPLICATIONS -->
 
     <section class="applications">
 
         <div class="section-header">
-            <h2>My Applications</h2>
+
+            <h2>Recent Applications</h2>
+
+            <a href="/applications" class="edit-button">
+                View All
+            </a>
+
         </div>
-        <!-- Search and Filter -->
 
-<form action="/" method="GET" class="search-form">
-
-    <input
-        type="text"
-        name="search"
-        placeholder="Search company or role..."
-        value="{{ search }}"
-    >
-
-    <select name="status">
-
-        <option value="">All Statuses</option>
-
-        <option value="Applied"
-            {% if selected_status == "Applied" %}selected{% endif %}>
-            Applied
-        </option>
-
-        <option value="Interview"
-            {% if selected_status == "Interview" %}selected{% endif %}>
-            Interview
-        </option>
-
-        <option value="Selected"
-            {% if selected_status == "Selected" %}selected{% endif %}>
-            Selected
-        </option>
-
-        <option value="Rejected"
-            {% if selected_status == "Rejected" %}selected{% endif %}>
-            Rejected
-        </option>
-
-    </select>
-
-    <button type="submit">Search</button>
-
-    <a href="/">Clear</a>
-
-</form>
-
-        <!-- Add Internship Form -->
-
-        <form action="/add" method="POST" class="internship-form">
-
-            <input
-                type="text"
-                name="company"
-                placeholder="Company name"
-                required
-            >
-
-            <input
-                type="text"
-                name="role"
-                placeholder="Job role"
-                required
-            >
-
-            <select name="status" required>
-                <option value="">Select status</option>
-                <option value="Applied">Applied</option>
-                <option value="Interview">Interview</option>
-                <option value="Selected">Selected</option>
-                <option value="Rejected">Rejected</option>
-            </select>
-
-            <label for="application_date">Application Date</label>
-
-<input
-    type="date"
-    id="application_date"
-    name="application_date"
->
-
-            <input
-                type="url"
-                name="job_link"
-                placeholder="Job link (optional)"
-            >
-
-            <button type="submit">Add Internship</button>
-
-        </form>
-
-
-        <!-- Internship List -->
 
         <div class="application-list">
 
-            {% if internships %}
+            {% if recent_internships %}
 
-                {% for internship in internships %}
-<div class="application-card">
-<div>
-    <h3>{{ internship["company"] }}</h3>
-    <p>{{ internship["role"] }}</p>
+                {% for internship in recent_internships %}
 
-    {% if internship["job_link"] %}
-        <a
-            href="{{ internship['job_link'] }}"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="job-link"
-        >
-            View Job ↗
-        </a>
-    {% endif %}
-</div>
-<div class="application-status">
+                <div class="application-card">
 
-    {% if internship["status"] == "Applied" %}
+                    <!-- COMPANY -->
 
-        <strong class="status-applied">
-            Applied
-        </strong>
+                    <div>
 
-    {% elif internship["status"] == "Interview" %}
+                        <h3>
+                            {{ internship["company"] }}
+                        </h3>
 
-        <strong class="status-interview">
-            Interview
-        </strong>
+                        <p>
+                            {{ internship["role"] }}
+                        </p>
 
-    {% elif internship["status"] == "Selected" %}
+                        {% if internship["job_link"] %}
 
-        <strong class="status-selected">
-            Selected
-        </strong>
+                        <a
+                            href="{{ internship['job_link'] }}"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="job-link"
+                        >
+                            View Job ↗
+                        </a>
 
-    {% elif internship["status"] == "Rejected" %}
+                        {% endif %}
 
-        <strong class="status-rejected">
-            Rejected
-        </strong>
+                    </div>
 
-    {% endif %}
 
-    <p>{{ internship["application_date"] }}</p>
+                    <!-- STATUS -->
 
-</div>
-<div class="actions">
+                    <div class="application-status">
 
-    <a
-        href="/edit/{{ internship['id'] }}"
-        class="edit-button"
-    >
-        Edit
-    </a>
+                        {% if internship["status"] == "Applied" %}
 
-    <form
-        action="/delete/{{ internship['id'] }}"
-        method="POST"
-        onsubmit="return confirm('Are you sure you want to delete this application?');"
-    >
-        <button type="submit" class="delete-button">
-            Delete
-        </button>
-    </form>
+                            <strong class="status-applied">
+                                Applied
+                            </strong>
 
-</div>
+                        {% elif internship["status"] == "Interview" %}
 
-    </div>
+                            <strong class="status-interview">
+                                Interview
+                            </strong>
 
-{% endfor %}
+                        {% elif internship["status"] == "Selected" %}
+
+                            <strong class="status-selected">
+                                Selected
+                            </strong>
+
+                        {% elif internship["status"] == "Rejected" %}
+
+                            <strong class="status-rejected">
+                                Rejected
+                            </strong>
+
+                        {% endif %}
+
+                        <p>
+                            {{ internship["application_date"] }}
+                        </p>
+
+                    </div>
+
+
+                    <!-- ACTION -->
+
+                    <div class="actions">
+
+                        <a
+                            href="/edit/{{ internship['id'] }}"
+                            class="edit-button"
+                        >
+                            Edit
+                        </a>
+
+                    </div>
+
+                </div>
+
+                {% endfor %}
+
 
             {% else %}
 
                 <div class="empty-state">
-                    <h3>No applications yet</h3>
-                    <p>Add your first internship application above.</p>
+
+                    <h3>
+                        No applications yet
+                    </h3>
+
+                    <p>
+                        Start by adding your first internship application.
+                    </p>
+
+                    <br>
+
+                    <a
+                        href="/add"
+                        class="edit-button"
+                    >
+                        Add Application
+                    </a>
+
                 </div>
 
             {% endif %}

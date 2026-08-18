@@ -1,11 +1,15 @@
 from flask import Flask, render_template, request, redirect
 import sqlite3
+import os
 
 app = Flask(__name__)
 
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+DATABASE = os.path.join(BASE_DIR, "internships.db")
+
 
 def get_db_connection():
-    connection = sqlite3.connect("internships.db")
+    connection = sqlite3.connect(DATABASE)
     connection.row_factory = sqlite3.Row
     return connection
 
@@ -28,35 +32,39 @@ def create_table():
     connection.close()
 
 
-@app.route("/")
-def home():
-
+def get_all_internships():
     connection = get_db_connection()
 
-    all_internships = connection.execute(
+    internships = connection.execute(
         "SELECT * FROM internships ORDER BY id DESC"
     ).fetchall()
 
-    # Analytics
-    total = len(all_internships)
+    connection.close()
+
+    return internships
+
+
+def calculate_analytics(internships):
+
+    total = len(internships)
 
     applied = sum(
-        1 for internship in all_internships
+        1 for internship in internships
         if internship["status"] == "Applied"
     )
 
     interviews = sum(
-        1 for internship in all_internships
+        1 for internship in internships
         if internship["status"] == "Interview"
     )
 
     selected = sum(
-        1 for internship in all_internships
+        1 for internship in internships
         if internship["status"] == "Selected"
     )
 
     rejected = sum(
-        1 for internship in all_internships
+        1 for internship in internships
         if internship["status"] == "Rejected"
     )
 
@@ -68,41 +76,117 @@ def home():
         (selected / total) * 100, 1
     ) if total else 0
 
-    # Search and filter
-    search = request.args.get("search", "")
-    status = request.args.get("status", "")
+    return {
+        "total": total,
+        "applied": applied,
+        "interviews": interviews,
+        "selected": selected,
+        "rejected": rejected,
+        "interview_rate": interview_rate,
+        "selection_rate": selection_rate
+    }
+
+
+# =========================
+# DASHBOARD
+# =========================
+
+@app.route("/")
+def home():
+
+    internships = get_all_internships()
+
+    analytics = calculate_analytics(internships)
+
+    # Show the latest 5 applications on dashboard
+    recent_internships = internships[:5]
+
+    return render_template(
+        "index.html",
+        recent_internships=recent_internships,
+        **analytics
+    )
+
+
+# =========================
+# ALL APPLICATIONS
+# =========================
+
+@app.route("/applications")
+def applications():
+
+    all_internships = get_all_internships()
+
+    search = request.args.get("search", "").strip()
+    status = request.args.get("status", "").strip()
 
     internships = all_internships
 
     if search:
+        search_lower = search.lower()
+
         internships = [
-            internship for internship in internships
-            if search.lower() in internship["company"].lower()
-            or search.lower() in internship["role"].lower()
+            internship
+            for internship in internships
+            if search_lower in internship["company"].lower()
+            or search_lower in internship["role"].lower()
         ]
 
     if status:
         internships = [
-            internship for internship in internships
+            internship
+            for internship in internships
             if internship["status"] == status
         ]
 
-    connection.close()
-
     return render_template(
-        "index.html",
+        "applications.html",
         internships=internships,
-        all_internships=all_internships,
         search=search,
-        selected_status=status,
-        total=total,
-        applied=applied,
-        interviews=interviews,
-        selected=selected,
-        rejected=rejected,
-        interview_rate=interview_rate,
-        selection_rate=selection_rate
+        selected_status=status
     )
+
+
+# =========================
+# ADD APPLICATION
+# =========================
+
+@app.route("/add", methods=["GET", "POST"])
+def add_internship():
+
+    if request.method == "POST":
+
+        company = request.form["company"]
+        role = request.form["role"]
+        status = request.form["status"]
+        application_date = request.form["application_date"]
+        job_link = request.form["job_link"]
+
+        connection = get_db_connection()
+
+        connection.execute("""
+            INSERT INTO internships
+            (company, role, status, application_date, job_link)
+            VALUES (?, ?, ?, ?, ?)
+        """, (
+            company,
+            role,
+            status,
+            application_date,
+            job_link
+        ))
+
+        connection.commit()
+        connection.close()
+
+        return redirect("/applications")
+
+    return render_template("add.html")
+
+
+# =========================
+# EDIT APPLICATION
+# =========================
 
 @app.route("/edit/<int:internship_id>")
 def edit_internship(internship_id):
@@ -121,6 +205,10 @@ def edit_internship(internship_id):
         internship=internship
     )
 
+
+# =========================
+# UPDATE APPLICATION
+# =========================
 
 @app.route("/update/<int:internship_id>", methods=["POST"])
 def update_internship(internship_id):
@@ -153,7 +241,12 @@ def update_internship(internship_id):
     connection.commit()
     connection.close()
 
-    return redirect("/")
+    return redirect("/applications")
+
+
+# =========================
+# DELETE APPLICATION
+# =========================
 
 @app.route("/delete/<int:internship_id>", methods=["POST"])
 def delete_internship(internship_id):
@@ -168,36 +261,12 @@ def delete_internship(internship_id):
     connection.commit()
     connection.close()
 
-    return redirect("/")
+    return redirect("/applications")
 
-@app.route("/add", methods=["POST"])
-def add_internship():
 
-    company = request.form["company"]
-    role = request.form["role"]
-    status = request.form["status"]
-    application_date = request.form["application_date"]
-    job_link = request.form["job_link"]
-
-    connection = get_db_connection()
-
-    connection.execute("""
-        INSERT INTO internships
-        (company, role, status, application_date, job_link)
-        VALUES (?, ?, ?, ?, ?)
-    """, (
-        company,
-        role,
-        status,
-        application_date,
-        job_link
-    ))
-
-    connection.commit()
-    connection.close()
-
-    return redirect("/")
-
+# =========================
+# START APPLICATION
+# =========================
 
 if __name__ == "__main__":
     create_table()
