@@ -23,20 +23,37 @@
 
         <p>Manage your internship applications.</p>
 
-        <nav class="navigation">
+       <nav class="navigation">
 
-            <a href="/">Dashboard</a>
+    <div class="nav-links">
 
-            <a href="/applications" class="active">
-                Applications
-            </a>
+        <a href="/">
+            Dashboard
+        </a>
 
-            <a href="/add">
-                Add Application
-            </a>
+        <a href="/applications" class="active">
+            Applications
+        </a>
 
-        </nav>
+        <a href="/add">
+            Add Application
+        </a>
 
+    </div>
+
+    <div class="user-menu">
+
+        <span>
+            {{ session["username"] }}
+        </span>
+
+        <a href="/logout" class="logout-button">
+            Logout
+        </a>
+
+    </div>
+
+</nav>
     </header>
 
 

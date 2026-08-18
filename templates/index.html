@@ -23,21 +23,36 @@
 
         <p>Your personal internship application dashboard.</p>
 
-        <nav class="navigation">
+       
+<nav class="navigation">
 
-            <a href="/" class="active">
-                Dashboard
-            </a>
+    <div class="nav-links">
 
-            <a href="/applications">
-                Applications
-            </a>
+        <a href="/">Dashboard</a>
 
-            <a href="/add">
-                Add Application
-            </a>
+        <a href="/applications">
+            Applications
+        </a>
 
-        </nav>
+        <a href="/add">
+            Add Application
+        </a>
+
+    </div>
+
+    <div class="user-menu">
+
+        <span>
+            {{ session["username"] }}
+        </span>
+
+        <a href="/logout" class="logout-button">
+            Logout
+        </a>
+
+    </div>
+
+</nav>
 
     </header>
 

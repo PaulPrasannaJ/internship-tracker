@@ -1,8 +1,15 @@
-from flask import Flask, render_template, request, redirect
+from flask import Flask, render_template, request, redirect, session
+from functools import wraps
 import sqlite3
+from werkzeug.security import generate_password_hash, check_password_hash
 import os
 
 app = Flask(__name__)
+
+app.secret_key = os.environ.get(
+    "SECRET_KEY",
+    "development-secret-key"
+)
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DATABASE = os.path.join(BASE_DIR, "internships.db")
@@ -13,9 +20,17 @@ def get_db_connection():
     connection.row_factory = sqlite3.Row
     return connection
 
-
 def create_table():
+
     connection = get_db_connection()
+
+    connection.execute("""
+        CREATE TABLE IF NOT EXISTS users (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            username TEXT UNIQUE NOT NULL,
+            password TEXT NOT NULL
+        )
+    """)
 
     connection.execute("""
         CREATE TABLE IF NOT EXISTS internships (
@@ -24,25 +39,103 @@ def create_table():
             role TEXT NOT NULL,
             status TEXT NOT NULL,
             application_date TEXT,
-            job_link TEXT
+            job_link TEXT,
+            user_id INTEGER
         )
     """)
 
     connection.commit()
     connection.close()
 
+def login_required(route_function):
 
+    @wraps(route_function)
+    def wrapper(*args, **kwargs):
+
+        if "user_id" not in session:
+            return redirect("/login")
+
+        return route_function(*args, **kwargs)
+
+    return wrapper
+
+@app.route("/register", methods=["GET", "POST"])
+def register():
+
+    if request.method == "POST":
+
+        username = request.form["username"]
+        password = request.form["password"]
+
+        hashed_password = generate_password_hash(password)
+
+        connection = get_db_connection()
+
+        try:
+            connection.execute(
+                "INSERT INTO users (username, password) VALUES (?, ?)",
+                (username, hashed_password)
+            )
+
+            connection.commit()
+
+        except sqlite3.IntegrityError:
+            connection.close()
+            return "Username already exists"
+
+        connection.close()
+
+        return redirect("/login")
+
+    return render_template("register.html")
+
+@app.route("/login", methods=["GET", "POST"])
+def login():
+
+    if request.method == "POST":
+
+        username = request.form["username"]
+        password = request.form["password"]
+
+        connection = get_db_connection()
+
+        user = connection.execute(
+            "SELECT * FROM users WHERE username = ?",
+            (username,)
+        ).fetchone()
+
+        connection.close()
+
+        if user and check_password_hash(
+            user["password"],
+            password
+        ):
+            session["user_id"] = user["id"]
+            session["username"] = user["username"]
+
+            return redirect("/")
+
+        return "Invalid username or password"
+
+    return render_template("login.html")
+
+@app.route("/logout")
+def logout():
+
+    session.clear()
+
+    return redirect("/login")
 def get_all_internships():
     connection = get_db_connection()
 
     internships = connection.execute(
-        "SELECT * FROM internships ORDER BY id DESC"
+        "SELECT * FROM internships WHERE user_id = ? ORDER BY id DESC",
+        (session["user_id"],)
     ).fetchall()
 
     connection.close()
 
     return internships
-
 
 def calculate_analytics(internships):
 
@@ -90,8 +183,8 @@ def calculate_analytics(internships):
 # =========================
 # DASHBOARD
 # =========================
-
 @app.route("/")
+@login_required
 def home():
 
     internships = get_all_internships()
@@ -111,8 +204,8 @@ def home():
 # =========================
 # ALL APPLICATIONS
 # =========================
-
 @app.route("/applications")
+@login_required
 def applications():
 
     all_internships = get_all_internships()
@@ -152,6 +245,7 @@ def applications():
 # =========================
 
 @app.route("/add", methods=["GET", "POST"])
+@login_required
 def add_internship():
 
     if request.method == "POST":
@@ -163,19 +257,18 @@ def add_internship():
         job_link = request.form["job_link"]
 
         connection = get_db_connection()
-
         connection.execute("""
             INSERT INTO internships
-            (company, role, status, application_date, job_link)
-            VALUES (?, ?, ?, ?, ?)
+            (company, role, status, application_date, job_link, user_id)
+            VALUES (?, ?, ?, ?, ?, ?)
         """, (
             company,
             role,
             status,
             application_date,
-            job_link
+            job_link,
+            session["user_id"]
         ))
-
         connection.commit()
         connection.close()
 
@@ -187,30 +280,34 @@ def add_internship():
 # =========================
 # EDIT APPLICATION
 # =========================
-
 @app.route("/edit/<int:internship_id>")
+@login_required
 def edit_internship(internship_id):
 
     connection = get_db_connection()
 
     internship = connection.execute(
-        "SELECT * FROM internships WHERE id = ?",
-        (internship_id,)
+        """
+        SELECT * FROM internships
+        WHERE id = ? AND user_id = ?
+        """,
+        (internship_id, session["user_id"])
     ).fetchone()
 
     connection.close()
+
+    if internship is None:
+        return "Application not found", 404
 
     return render_template(
         "edit.html",
         internship=internship
     )
-
-
 # =========================
 # UPDATE APPLICATION
 # =========================
-
 @app.route("/update/<int:internship_id>", methods=["POST"])
+@login_required
 def update_internship(internship_id):
 
     company = request.form["company"]
@@ -228,14 +325,15 @@ def update_internship(internship_id):
             status = ?,
             application_date = ?,
             job_link = ?
-        WHERE id = ?
+        WHERE id = ? AND user_id = ?
     """, (
         company,
         role,
         status,
         application_date,
         job_link,
-        internship_id
+        internship_id,
+        session["user_id"]
     ))
 
     connection.commit()
@@ -243,26 +341,27 @@ def update_internship(internship_id):
 
     return redirect("/applications")
 
-
 # =========================
 # DELETE APPLICATION
 # =========================
-
 @app.route("/delete/<int:internship_id>", methods=["POST"])
+@login_required
 def delete_internship(internship_id):
 
     connection = get_db_connection()
 
     connection.execute(
-        "DELETE FROM internships WHERE id = ?",
-        (internship_id,)
+        """
+        DELETE FROM internships
+        WHERE id = ? AND user_id = ?
+        """,
+        (internship_id, session["user_id"])
     )
 
     connection.commit()
     connection.close()
 
     return redirect("/applications")
-
 
 # =========================
 # START APPLICATION
