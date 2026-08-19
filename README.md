@@ -61,11 +61,6 @@ Each internship application is associated with the authenticated user's ID.
 
 Database queries use the logged-in user's session to ensure users can only view and modify their own applications.
 
-For example:
-
-```sql
-SELECT * FROM internships
-WHERE user_id = ?
 
 ## 📸 Screenshots
 
