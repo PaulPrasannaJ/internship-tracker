@@ -67,3 +67,16 @@ For example:
 SELECT * FROM internships
 WHERE user_id = ?
 
+## 📸 Screenshots
+
+### 🔐 Login
+![Login](screenshots/login.png)
+
+### 📊 Dashboard & Analytics
+![Dashboard](screenshots/dashboard.png)
+
+### 📋 Applications
+![Applications](screenshots/applications.png)
+
+### ➕ Add Internship
+![Add Internship](screenshots/add-internship.png)
