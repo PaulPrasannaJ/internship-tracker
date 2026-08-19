@@ -61,17 +61,16 @@ Each internship application is associated with the authenticated user's ID.
 
 Database queries use the logged-in user's session to ensure users can only view and modify their own applications.
 
-
 ## 📸 Screenshots
 
 ### 🔐 Login
-![Login](screenshots/login.png)
+![Login](screenshots/login.png.png)
 
 ### 📊 Dashboard & Analytics
-![Dashboard](screenshots/dashboard.png)
+![Dashboard](screenshots/dashboard.png.png)
 
 ### 📋 Applications
-![Applications](screenshots/applications.png)
+![Applications](screenshots/applications.png.png)
 
 ### ➕ Add Internship
-![Add Internship](screenshots/add-internship.png)
+![Add Internship](screenshots/add-internships.png.png)
