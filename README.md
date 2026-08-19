@@ -6,7 +6,7 @@ The application supports user authentication and multi-user data isolation, allo
 
 ## 🚀 Live Demo
 
-**Live Application:** [Add your PythonAnywhere URL here]
+**Live Application:** https://paulprasannaj.pythonanywhere.com/
 
 ## 📌 Overview
 
