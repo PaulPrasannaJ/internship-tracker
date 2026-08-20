@@ -8,6 +8,14 @@ The application supports user authentication and multi-user data isolation, allo
 
 **Live Application:** https://paulprasannaj.pythonanywhere.com/
 
+## 💡 Why I Built This
+
+Managing multiple internship applications across different platforms can become difficult to track.
+
+I built Internship Tracker to solve this problem by providing a centralized platform for managing applications, monitoring status, and analyzing progress.
+
+The project also implements authentication and user-level data isolation to ensure that users can only access their own applications.
+
 ## 📌 Overview
 
 Applying to multiple internships can make it difficult to keep track of companies, roles, application dates, job links, and application progress.
