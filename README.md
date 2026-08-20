@@ -24,6 +24,18 @@ Internship Tracker provides a centralized dashboard where users can manage their
 
 The application includes authentication, application management, search and filtering, and basic analytics.
 
+## 🧠 Technical Highlights
+
+- Implemented session-based authentication using Flask
+- Passwords securely hashed using Werkzeug
+- Designed SQLite database schema for users and internship applications
+- Implemented user-level data isolation using `user_id`
+- Protected CRUD operations using authenticated user IDs
+- Implemented search and status-based filtering
+- Built dashboard analytics using Python
+- Deployed the application using PythonAnywhere
+- Managed source code and version history using Git and GitHub
+
 ## ✨ Features
 
 ### 🔐 Authentication
